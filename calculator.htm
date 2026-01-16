@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cool Calculator — Glass & Neon</title>
+    <style>
+      :root {
+        --bg1: #0f172a;
+        --bg2: #071133;
+        --glass: rgba(255, 255, 255, 0.06);
+        --glass-2: rgba(255, 255, 255, 0.03);
+        --accent: #7c5cff;
+        --accent-2: #00e0a1;
+        --btn-bg: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.03),
+          rgba(255, 255, 255, 0.01)
+        );
+        --shadow: 0 10px 30px rgba(2, 6, 23, 0.6);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+            1000px 600px at 10% 20%,
+            rgba(124, 92, 255, 0.12),
+            transparent
+          ),
+          radial-gradient(
+            800px 500px at 90% 80%,
+            rgba(0, 224, 161, 0.08),
+            transparent
+          ),
+          linear-gradient(180deg, var(--bg1), var(--bg2));
+        color: #e6eef8;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        padding: 24px;
+      }
+
+      .calculator {
+        width: 360px;
+        max-width: 92vw;
+        border-radius: 18px;
+        padding: 18px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.03),
+          rgba(255, 255, 255, 0.02)
+        );
+        box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+        backdrop-filter: blur(8px) saturate(120%);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+
+      .top-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: white;
+        box-shadow: 0 6px 20px rgba(124, 92, 255, 0.18);
+      }
+      .brand h1 {
+        font-size: 14px;
+        margin: 0;
+      }
+      .brand p {
+        font-size: 11px;
+        margin: 0;
+        opacity: 0.8;
+      }
+
+      .modes {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+      }
+      .mode {
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 12px;
+        background: var(--glass-2);
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.02);
+      }
+
+      .screen {
+        height: 92px;
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-end;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        margin-bottom: 14px;
+        position: relative;
+        overflow: hidden;
+      }
+      .screen .expr {
+        font-size: 14px;
+        opacity: 0.7;
+        line-height: 1.1;
+        color: #d7e6ff;
+        word-break: break-all;
+      }
+      .screen .result {
+        font-size: 28px;
+        font-weight: 600;
+        margin-top: 6px;
+      }
+
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      button.key {
+        height: 56px;
+        border-radius: 12px;
+        border: 0;
+        background: var(--btn-bg);
+        color: inherit;
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+      }
+      button.key:active {
+        transform: translateY(2px);
+      }
+
+      .key.op {
+        background: linear-gradient(
+          135deg,
+          rgba(124, 92, 255, 0.12),
+          rgba(0, 224, 161, 0.06)
+        );
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 8px 28px rgba(124, 92, 255, 0.08);
+      }
+      .key.wide {
+        grid-column: span 2;
+      }
+
+      .key.clear {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 80, 95, 0.14),
+          rgba(255, 80, 95, 0.06)
+        );
+        color: #fff;
+      }
+
+      .hint {
+        font-size: 11px;
+        opacity: 0.6;
+        margin-top: 10px;
+        text-align: center;
+      }
+
+      /* responsive tweaks */
+      @media (max-width: 420px) {
+        .screen {
+          height: 86px;
+        }
+        button.key {
+          height: 50px;
+          font-size: 16px;
+        }
+      }
+
+      /* subtle animated glow for the result */
+      .result::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 6px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.03),
+          transparent
+        );
+        opacity: 0.6;
+        transform: translateY(-4px);
+        filter: blur(6px);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="calculator" role="application" aria-label="Calculator">
+      <div class="top-row">
+        <div class="brand">
+          <div class="logo">C</div>
+          <div>
+            <h1>Calc — Neon Glass</h1>
+            <p>clean · responsive · keyboard-ready</p>
+          </div>
+        </div>
+        <div class="modes">
+          <div class="mode" id="themeToggle" title="Toggle theme">Theme</div>
+          <div class="mode" id="degToggle" title="Toggle degrees/radians">
+            Deg
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="screen">
+        <div class="expr" id="expr">0</div>
+        <div class="result" id="result">0</div>
+      </div>
+
+      <div class="keys" id="keys">
+        <button class="key clear" data-action="clear">C</button>
+        <button class="key" data-action="back">⌫</button>
+        <button class="key" data-value="%">%</button>
+        <button class="key op" data-value="/">÷</button>
+
+        <button class="key" data-value="7">7</button>
+        <button class="key" data-value="8">8</button>
+        <button class="key" data-value="9">9</button>
+        <button class="key op" data-value="*">×</button>
+
+        <button class="key" data-value="4">4</button>
+        <button class="key" data-value="5">5</button>
+        <button class="key" data-value="6">6</button>
+        <button class="key op" data-value="-">−</button>
+
+        <button class="key" data-value="1">1</button>
+        <button class="key" data-value="2">2</button>
+        <button class="key" data-value="3">3</button>
+        <button class="key op" data-value="+">+</button>
+
+        <button class="key wide" data-value="0">0</button>
+        <button class="key" data-value=".">.</button>
+        <button class="key op" data-action="equals">=</button>
+      </div>
+
+      <div class="hint">
+        Use mouse or keyboard — Enter = =, Backspace = ⌫, Esc = C
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const exprEl = document.getElementById("expr");
+        const resultEl = document.getElementById("result");
+        let expr = "";
+
+        function fmt(x) {
+          if (x === "" || x === null) return "0";
+          return String(x);
+        }
+
+        function updateDisplay() {
+          exprEl.textContent = expr || "0";
+          resultEl.textContent = tryEvalPreview(expr) || "0";
+        }
+
+        function safeEval(s) {
+          try {
+            // sanitize: allow only numbers, basic operators, parentheses, decimal point, percent
+            if (!/^[0-9+\-*/().%\s]*$/.test(s)) return null;
+            s = s.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+            s = s.replace(/×/g, "*").replace(/−/g, "-").replace(/÷/g, "/");
+            // evaluate
+            const v = eval(s);
+            if (typeof v === "number" && isFinite(v))
+              return Math.round((v + Number.EPSILON) * 1e12) / 1e12;
+            return null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function tryEvalPreview(s) {
+          const v = safeEval(s);
+          return v !== null ? v : "";
+        }
+
+        document.getElementById("keys").addEventListener("click", (e) => {
+          const btn = e.target.closest("button");
+          if (!btn) return;
+          const val = btn.dataset.value;
+          const action = btn.dataset.action;
+          if (action === "clear") {
+            expr = "";
+            updateDisplay();
+            return;
+          }
+          if (action === "back") {
+            expr = expr.slice(0, -1);
+            updateDisplay();
+            return;
+          }
+          if (action === "equals") {
+            const v = safeEval(expr);
+            if (v !== null) {
+              expr = String(v);
+            }
+            updateDisplay();
+            return;
+          }
+          // append value
+          expr += val || "";
+          updateDisplay();
+        });
+
+        // keyboard support
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const v = safeEval(expr);
+            if (v !== null) expr = String(v);
+            updateDisplay();
+            return;
+          }
+          if (e.key === "Backspace") {
+            expr = expr.slice(0, -1);
+            updateDisplay();
+            return;
+          }
+          if (e.key === "Escape") {
+            expr = "";
+            updateDisplay();
+            return;
+          }
+          const keyMap = {
+            "/": "/",
+            "*": "*",
+            "-": "-",
+            "+": "+",
+            ".": ".",
+            "%": "%",
+            "(": "(",
+            ")": ")",
+          };
+          if (/^[0-9]$/.test(e.key)) {
+            expr += e.key;
+            updateDisplay();
+            return;
+          }
+          if (keyMap[e.key]) {
+            expr += keyMap[e.key];
+            updateDisplay();
+            return;
+          }
+        });
+
+        // small extras
+        document.getElementById("themeToggle").addEventListener("click", () => {
+          document.documentElement.style.setProperty(
+            "--accent",
+            getComputedStyle(document.documentElement).getPropertyValue(
+              "--accent-2"
+            ) || "#00e0a1"
+          );
+          document.documentElement.style.setProperty("--accent-2", "#7c5cff");
+          // flip gradients for a little effect
+        });
+
+        document.getElementById("degToggle").addEventListener("click", () => {
+          alert(
+            "This demo is focused on basic arithmetic. For scientific functions (sin, cos, etc.) I can add them if you want."
+          );
+        });
+
+        // initial
+        updateDisplay();
+      })();
+    </script>
+  </body>
+</html>
